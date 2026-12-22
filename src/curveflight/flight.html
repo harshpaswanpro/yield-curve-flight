@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Butterfly over the yield curve</title>
+<meta name="description" content="36 years of US interest rates as a landscape. Fly over it, trade butterfly spreads in the fog, and test the rules yourself.">
+<style>
+:root{--ink:#2a2140;--soft:#5f5673;--paper:#fff8ec;--line:#e4d5c0;--coral:#c93f1f;--teal:#0b6a74;--gold:#f2b134}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#f6c9a4;color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+h1,h2,.big{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1.5px solid var(--ink);background:var(--paper);border-radius:999px;padding:8px 16px;min-height:42px}
+button:hover{background:#fff}button.go{background:var(--ink);color:#fff}button.go:hover{background:#43365f}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
+header{position:fixed;top:0;left:0;right:0;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 18px;pointer-events:none;z-index:5}
+header>*{pointer-events:auto}.brand{font:700 19px/1.1 "Palatino Linotype",Palatino,Georgia,serif}
+nav{display:flex;gap:4px;background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:4px}nav button{border:0;background:none;padding:6px 16px;min-height:38px}nav button[aria-pressed=true]{background:var(--ink);color:#fff}
+.card{position:fixed;background:var(--paper);border-radius:18px;padding:18px 20px;box-shadow:0 10px 34px #4a234426;z-index:4}
+.card p{margin:8px 0}.soft{color:var(--soft);font-size:14px}.num{font-variant-numeric:tabular-nums}
+#intro{left:5vw;top:50%;transform:translateY(-50%);width:min(450px,90vw);padding:28px}#intro h1{font-size:clamp(32px,4.4vw,50px)}#intro .row{margin-top:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#now{right:18px;top:84px;width:270px}#now svg{display:block;width:100%;margin-top:6px}
+#story{left:18px;top:84px;width:min(330px,calc(100vw - 36px))}#story h2{font-size:23px}
+#bar{left:18px;right:18px;bottom:16px;padding:10px 16px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+#rail{position:relative;height:52px}#rail svg{position:absolute;inset:0;width:100%;height:36px}#rail input{position:absolute;left:0;right:0;top:12px;width:100%;margin:0;accent-color:var(--coral)}
+#marks{position:absolute;inset:34px 0 0}#marks button{position:absolute;transform:translateX(-50%);min-height:0;width:24px;height:24px;padding:0;font-size:12px;border-width:1px}#marks button[aria-current=true]{background:var(--coral);color:#fff;border-color:var(--coral)}
+.tag{position:fixed;left:0;top:0;padding:3px 9px;border-radius:8px;background:#fff8ece8;font-size:13px;white-space:nowrap;pointer-events:none;z-index:2}
+#deal{right:18px;top:84px;width:min(400px,calc(100vw - 36px));max-height:calc(100vh - 100px);overflow:auto}#deal h2{font-size:24px}#deal svg{display:block;width:100%;margin:8px 0}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.score>div{border-top:2px solid var(--line);padding-top:6px}.score .big{font-size:28px}
+.up{color:var(--teal)}.down{color:var(--coral)}
+.sheet{position:fixed;inset:74px 18px 16px;background:var(--paper);border-radius:22px;overflow:auto;z-index:4;padding:26px clamp(16px,4vw,46px);box-shadow:0 10px 34px #4a234426}
+.sheet h1{font-size:clamp(28px,3.4vw,42px);max-width:22em}.sheet p{max-width:66ch}
+.lab{display:grid;grid-template-columns:300px 1fr;gap:34px;margin-top:20px;align-items:start}
+.dial{display:block;margin:0 0 14px}.dial span{display:flex;justify-content:space-between}.dial input{width:100%;accent-color:var(--coral);margin:4px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:22px}.pair .big{font-size:44px}
+#plot{position:relative}#plot svg{display:block;width:100%}#tip{position:absolute;top:6px;background:var(--ink);color:#fff;border-radius:8px;padding:4px 9px;font-size:13px;pointer-events:none;white-space:nowrap}
+table{border-collapse:collapse;margin:10px 0;font-variant-numeric:tabular-nums}th,td{padding:7px 18px 7px 0;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--soft);font-size:14px}.scroll{overflow-x:auto}
+#quiz{display:grid;place-items:center;text-align:center;min-height:min(430px,60vh)}.sheet #ask{font-size:clamp(30px,5vw,54px)}#ans{width:220px;text-align:center;font-size:32px;padding:8px;border:0;border-bottom:3px solid var(--ink);background:none;margin:18px 0}
+#clock{font-size:22px}summary{cursor:pointer;padding:10px 0;font-weight:600}
+@media(max-width:1000px) and (min-width:721px){.brand{display:none}header{justify-content:center}#now{width:230px}#story{width:270px}#deal{width:340px}.lab{grid-template-columns:230px 1fr;gap:22px}}
+@media(max-width:720px){header{flex-direction:column;gap:8px;align-items:stretch;padding:10px}.brand{text-align:center}nav{justify-content:space-between}nav button{padding:6px 10px;flex:1}
+ #now{display:none}#story{top:auto;bottom:104px;left:10px;width:calc(100vw - 20px);padding:12px 16px}#story h2{font-size:19px}#bar{left:10px;right:10px;bottom:10px;padding:8px 12px}#marks button{width:20px;height:20px;font-size:11px}
+ #deal{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:56vh;padding:12px 16px}#deal svg{max-height:17vh}#deal h2{font-size:20px}#deal p{margin:5px 0;font-size:15px}.sheet{inset:116px 8px 8px;padding:18px 16px}.lab{grid-template-columns:1fr;gap:18px}#intro{top:auto;bottom:16px;transform:none;left:10px;width:calc(100vw - 20px);padding:20px}}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="A 3D landscape of US interest rates. Arrow keys steer the butterfly, space pauses."></canvas>
+<div id="tags" aria-hidden="true"></div>
+<header><div class="brand">Butterfly over the yield curve</div>
+<nav aria-label="Pages"><button data-go="fly" aria-pressed="true">Fly</button><button data-go="trade" aria-pressed="false">Trade</button><button data-go="lab" aria-pressed="false">Test the rules</button><button data-go="maths" aria-pressed="false">Speed maths</button></nav></header>
+<section class="card" id="intro"><h1>This land is made of interest rates</h1>
+<p>Every ridge is what the US government paid to borrow money, from January 1990 to December 2026. Height is the rate. Left is a 3-month loan, right is a 30-year loan.</p>
+<div class="row"><button class="go" id="start">Take off</button><button id="startTrade">Trade in the fog</button></div></section>
+<section class="card" id="story" hidden aria-live="polite"><h2 id="sName"></h2><p id="sText"></p><div class="row"><button id="next">Next stop</button></div></section>
+<section class="card num" id="now" hidden><div class="big" id="day" style="font-size:22px"></div><svg id="mini" viewBox="0 0 230 120" role="img" aria-label="Rates on this day"></svg><div class="soft" id="slope"></div></section>
+<section class="card" id="bar" hidden><button id="play">Pause</button><div id="rail"><svg id="spark" preserveAspectRatio="none" viewBox="0 0 1000 36" aria-hidden="true"></svg><input id="scrub" type="range" min="0" step="0.1" aria-label="Date"><div id="marks"></div></div></section>
+<section class="card" id="deal" hidden></section>
+<section class="sheet" id="lab" hidden></section>
+<section class="sheet" id="maths" hidden></section>
+<script>
+const D=/*DATA*/null;
+"use strict";
+const $=s=>document.querySelector(s),NS="http://www.w3.org/2000/svg",calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* ---------- the data ---------- */
+const N=D.steps.split(",").length+1,DAYS=[Date.parse(D.first)];for(const s of D.steps.split(","))DAYS.push(DAYS[DAYS.length-1]+864e5*s);
+const Y=D.yields.map(t=>{let v=0;return t.split(",").map(p=>p==="_"?null:(v+=+p))});/* basis points */
+const iso=i=>new Date(DAYS[i]).toISOString().slice(0,10),nice=i=>new Date(DAYS[i]).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const SPLIT=DAYS.findIndex(d=>d>=Date.parse(D.split)),LONG=t=>t.replace("m","-month").replace("y","-year"),TN=D.tenors.length;
+const sign=(v,d=1)=>(v>0?"+":v<0?"\u2212":"")+Math.abs(v).toFixed(d);
+/* ---------- the strategy, the same steps as strategy.py ---------- */
+const flyOf=at=>{const[a,b,c]=at.map(i=>Y[i]),o=new Float64Array(N);for(let i=0;i<N;i++)o[i]=(2*b[i]-a[i]-c[i])/2;return o};
+const FLY=D.flies.map(f=>flyOf(f.at));
+function zscore(x,n){const o=new Float64Array(x.length).fill(NaN);let s=0,q=0;for(let i=0;i<x.length;i++){if(i>=n){const v=Math.max(0,(q-s*s/n)/(n-1)),sd=Math.sqrt(v);o[i]=sd>.3?Math.round((x[i]-s/n)/sd*1e9)/1e9:0;s-=x[i-n];q-=x[i-n]*x[i-n]}s+=x[i];q+=x[i]*x[i]}return o}
+function trades(x,z,r,first,last){const out=[];let i=Math.max(first,r.lookback);while(i<last-1){if(!(Math.abs(z[i])>=r.entry)){i++;continue}const side=z[i]>0?-1:1,start=i+1;let j=start,why="end";
+ while(j<last){j++;const made=side*(x[j]-x[start]);if(j===last)break;if(made<=-r.loss_limit)why="loss";else if(-side*z[j]<=r.exit)why="back";else if(j-start>=r.max_days)why="time";if(why!=="end"){j++;break}}
+ out.push({signal:i,start,end:j,side,gross:side*(x[j]-x[start]),why});i=j}return out}
+function book(r,first,end){const total=new Float64Array(end-first),all=[];FLY.forEach((full,k)=>{const x=full.subarray(0,end),z=zscore(x,r.lookback);for(const t of trades(x,z,r,first,end-1)){t.fly=k;all.push(t);for(let j=t.start+1;j<=t.end;j++)total[j-first]+=t.side*(x[j]-x[j-1]);total[t.end-first]-=r.cost}});return{all,total}}
+function score(p){const m=p.reduce((a,b)=>a+b,0)/p.length,sd=Math.sqrt(p.reduce((a,b)=>a+(b-m)**2,0)/(p.length-1));return sd?m/sd*Math.sqrt(252):0}
+/* ---------- matrix kit ---------- */
+const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)o[j*4+i]=a[i]*b[j*4]+a[4+i]*b[j*4+1]+a[8+i]*b[j*4+2]+a[12+i]*b[j*4+3];return o};
+const persp=(f,as,n,r)=>{const t=1/Math.tan(f/2);return new Float32Array([t/as,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0])};
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+const look=(e,c)=>{const z=unit(sub(e,c)),x=unit(cross([0,1,0],z)),y=cross(z,x);return{m:new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]),x,y,z}};
+/* ---------- land: rows are dates, columns are loan lengths ---------- */
+const GAP=7.2,SUB=4,COLS=(TN-1)*SUB+1+4,laneX=i=>(i-(TN-1)/2)*GAP;
+function filled(i){const v=Y.map(c=>c[i]),ok=v.map(x=>x!==null);for(let k=0;k<TN;k++)if(v[k]===null){let a=k-1,b=k+1;while(b<TN&&v[b]===null)b++;v[k]=a<0?v[b]:b>=TN?v[a]:v[a]+(v[b]-v[a])*(D.years[k]-D.years[a])/(D.years[b]-D.years[a])}return{v,ok}}
+const spline=(p,k,t)=>{const a=p[Math.max(0,k-1)],b=p[k],c=p[k+1],d=p[Math.min(p.length-1,k+2)];return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))};
+/* rows: day numbers; step: distance between rows; high(value, tenor) gives a height */
+function makeLand(rows,step,high){const R=rows.length,V=new Float32Array(R*COLS*8),H=new Float32Array(R*COLS);
+ rows.forEach((d,r)=>{const{v,ok}=filled(d),h=v.map((x,k)=>high(x,k));for(let c=0;c<COLS;c++){const e=c-2,o=(r*COLS+c)*8;let x,y,val,known=1;
+  if(e<0||e>(TN-1)*SUB){const l=e<0,far=e===-2||e===(TN-1)*SUB+2;x=laneX(l?0:TN-1)+(l?-1:1)*(far?13:3.4);y=far?-4:h[l?0:TN-1]*.55;val=v[l?0:TN-1]*(far?.1:.6)}
+  else{const k=Math.min(TN-2,Math.floor(e/SUB)),t=e/SUB-k;x=laneX(k+t);y=spline(h,k,t);val=spline(v,k,t);known=(ok[k]||t===1)&&(ok[k+1]||t===0)?1:0}
+  V[o]=x;V[o+1]=y;V[o+2]=-r*step;V[o+6]=val/100;V[o+7]=known;H[r*COLS+c]=y}});
+ for(let r=0;r<R;r++)for(let c=0;c<COLS;c++){const o=(r*COLS+c)*8,l=(r*COLS+Math.max(0,c-1))*8,q=(r*COLS+Math.min(COLS-1,c+1))*8,a=(Math.max(0,r-1)*COLS+c)*8,b=(Math.min(R-1,r+1)*COLS+c)*8;
+  const n=unit(cross([V[q]-V[l],V[q+1]-V[l+1],0],[0,V[b+1]-V[a+1],V[b+2]-V[a+2]]));if(n[1]<0)n.forEach((v,i)=>n[i]=-v);V[o+3]=n[0];V[o+4]=n[1];V[o+5]=n[2]}
+ const I=new Uint32Array((R-1)*(COLS-1)*6);let w=0;for(let r=0;r<R-1;r++)for(let c=0;c<COLS-1;c++){const a=r*COLS+c,b=a+1,d=a+COLS;I[w++]=a;I[w++]=b;I[w++]=d;I[w++]=b;I[w++]=d+1;I[w++]=d}
+ return{V,I,H,R,step,rows}}
+const ground=(L,x,r)=>{r=Math.min(L.R-1.001,Math.max(0,r));const c=Math.min(COLS-3.001,Math.max(2,(x/GAP+(TN-1)/2)*SUB+2)),i=Math.floor(r),j=Math.floor(c),a=r-i,b=c-j,h=(p,q)=>L.H[p*COLS+q];return(h(i,j)*(1-b)+h(i,j+1)*b)*(1-a)+(h(i+1,j)*(1-b)+h(i+1,j+1)*b)*a};
+/* ---------- the butterfly: position, side (-1, 0, 1), edge 0..1, kind ---------- */
+function bugMesh(){const v=[],put=(p,s,e,k)=>v.push(...p,s,e,k);
+ const fore=[[0,-.5],[.5,-1.25],[1.35,-1.95],[2.35,-2.2],[2.75,-1.95],[2.62,-1.35],[2.2,-.65],[1.7,-.1],[0,.12]],hind=[[0,.0],[1.6,-.05],[2.05,.45],[2.0,1.05],[1.55,1.6],[1.0,1.75],[.55,1.35],[0,.55]];
+ for(const s of[-1,1])for(const[k,o]of[fore,hind].entries()){const m=o.reduce((a,p)=>[a[0]+p[0]/o.length,a[1]+p[1]/o.length],[0,0]);for(let i=0;i<o.length;i++){const a=o[i],b=o[(i+1)%o.length],E=p=>p[0]<.05?0:1;put([m[0]*s,.01*k,m[1]],s,0,k);put([a[0]*s,.01*k,a[1]],s,E(a),k);put([b[0]*s,.01*k,b[1]],s,E(b),k)}}
+ const ring=(z,r)=>[...Array(8)].map((_,i)=>[Math.cos(i*Math.PI/4)*r,Math.sin(i*Math.PI/4)*r,z]),zs=[[-1.25,.02],[-1.05,.17],[-.75,.15],[-.5,.22],[.1,.2],[.7,.13],[1.35,.02]];
+ for(let i=0;i<zs.length-1;i++){const a=ring(...zs[i]),b=ring(...zs[i+1]);for(let j=0;j<8;j++){const q=(j+1)%8;for(const p of[a[j],a[q],b[q],a[j],b[q],b[j]])put(p,0,0,2)}}
+ for(const s of[-1,1])for(const p of[[.03*s,.1,-1.1],[.09*s,.1,-1.1],[.55*s,.55,-2]])put(p,0,0,2);return new Float32Array(v)}
+/* ---------- shaders ---------- */
+const HEAD=`#version 300 es
+precision highp float;uniform vec3 uEye;uniform float uT;const vec3 SUN=normalize(vec3(-.5,.42,-.62));
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return ns(p)*.5+ns(p*2.03+7.)*.27+ns(p*4.1+3.)*.15+ns(p*8.3)*.08;}
+vec3 sky(vec3 d){float h=max(d.y,0.);vec3 c=mix(vec3(.985,.80,.63),vec3(.93,.60,.55),smoothstep(0.,.22,h));c=mix(c,vec3(.44,.46,.68),smoothstep(.12,.75,h));float m=max(dot(d,SUN),0.);return c+vec3(1.,.72,.38)*(pow(m,8.)*.22+pow(m,60.)*.35)+vec3(1.,.93,.75)*smoothstep(.9975,.9985,m);}
+vec3 haze(vec3 c,vec3 w,float far){vec3 d=w-uEye;float r=length(d);return mix(c,sky(normalize(vec3(d.x,max(d.y,0.)*.4+.6,d.z))),1.-exp(-pow(r/far,2.2)));}`;
+const SKY_V=`#version 300 es
+in vec2 p;uniform vec3 uX,uY,uZ;uniform vec2 uF;uniform float uUp;out vec3 d;void main(){d=uX*p.x*uF.x+uY*(p.y-uUp)*uF.y-uZ;gl_Position=vec4(p,.99999,1.);}`;
+const SKY_F=HEAD+`in vec3 d;out vec4 o;void main(){vec3 n=normalize(d);vec3 c=sky(n);if(n.y>.02){vec2 q=n.xz/(n.y+.16)*1.3+vec2(uT*.012,0.);float k=smoothstep(.5,.78,fbm(q))*smoothstep(.02,.2,n.y);c=mix(c,vec3(1.,.9,.82),k*.62);}o=vec4(c,1.);}`;
+const LAND_V=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 a;uniform mat4 uVP;out vec3 w;out vec3 vn;out vec2 q;void main(){w=p;vn=n;q=a;gl_Position=uVP*vec4(p,1.);}`;
+const LAND_F=HEAD+`in vec3 w;in vec3 vn;in vec2 q;out vec4 o;uniform float uEdge,uFar,uStep;uniform vec3 uRail;uniform float uRails;
+vec3 ramp(float v){vec3 c=mix(vec3(.10,.50,.52),vec3(.38,.70,.60),smoothstep(0.,.7,v));c=mix(c,vec3(.95,.82,.54),smoothstep(.6,1.6,v));c=mix(c,vec3(.72,.70,.38),smoothstep(1.7,3.,v));c=mix(c,vec3(.83,.49,.27),smoothstep(3.2,4.7,v));c=mix(c,vec3(.58,.28,.33),smoothstep(4.8,6.2,v));c=mix(c,vec3(.45,.33,.52),smoothstep(6.2,7.4,v));return mix(c,vec3(.98,.95,.93),smoothstep(7.6,8.3,v));}
+float line(float v){float f=fwidth(v);return(1.-smoothstep(0.,1.4,abs(fract(v-.5)-.5)/max(f,1e-5)))*smoothstep(.55,.2,f);}
+void main(){if(w.z<uEdge)discard;vec3 N=normalize(vn);vec3 c=ramp(q.x);float g=fbm(w.xz*.7)-.5;c*=1.+g*.16;if(q.y<.99)c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.02,1.,1.05),.8);
+float l=max(dot(N,SUN),0.);c*=vec3(.56,.5,.66)+vec3(.92,.76,.52)*l;c+=vec3(.3,.13,.06)*pow(1.-max(dot(N,normalize(uEye-w)),0.),3.)*.35;
+float e=uStep>0.?line(q.x/uStep):line(w.z/11.);c=mix(c,vec3(.17,.09,.2),e*.42);
+if(uRails>0.){vec3 d=abs(vec3(w.x)-uRail);float t=min(d.x,min(d.y,d.z));float k=1.-smoothstep(.12,.3,t);vec3 rc=d.y<min(d.x,d.z)?vec3(1.,.96,.82):vec3(.1,.07,.2);c=mix(c,rc,k);}
+c=haze(c,w,uFar);o=vec4(c,1.);}`;
+const SEA_V=`#version 300 es
+in vec2 p;uniform mat4 uVP;uniform vec3 uEye;out vec3 w;void main(){w=vec3(p.x*900.,-.15,uEye.z+p.y*900.);gl_Position=uVP*vec4(w,1.);}`;
+const SEA_F=HEAD+`in vec3 w;out vec4 o;uniform float uFar;void main(){vec2 q=w.xz;float r=length(w-uEye);float k=exp(-r*.012);vec3 N=normalize(vec3((fbm(q*.35+uT*.12)-.5)*.5*k,1.,(fbm(q*.35-uT*.1+9.)-.5)*.5*k));vec3 V=normalize(uEye-w);vec3 R=reflect(-V,N);R.y=abs(R.y);
+float f=.12+.7*pow(1.-max(dot(N,V),0.),3.);vec3 c=mix(vec3(.10,.42,.47),sky(R),f);c+=vec3(1.,.8,.5)*pow(max(dot(R,SUN),0.),90.)*.6;o=vec4(haze(c,w,uFar),1.);}`;
+const BUG_V=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 a;uniform mat4 uVP;uniform vec3 uAt,uTurn;uniform float uWing,uSize;out vec3 w;out vec3 n;out vec3 k;out vec2 uv;
+void main(){uv=p.xz;vec3 q=p;vec3 m=vec3(0.,1.,0.);if(a.x!=0.){float s=sin(uWing),c=cos(uWing);float x=abs(p.x);q=vec3(a.x*x*c,x*s+p.y,p.z);m=vec3(-a.x*s,c,0.);}else m=normalize(vec3(p.xy*4.,.2));
+float cr=cos(uTurn.x),sr=sin(uTurn.x),cp=cos(uTurn.y),sp=sin(uTurn.y),cy=cos(uTurn.z),sy=sin(uTurn.z);for(int i=0;i<2;i++){vec3 v=i==0?q:m;v.xy=vec2(v.x*cr-v.y*sr,v.x*sr+v.y*cr);v.yz=vec2(v.y*cp-v.z*sp,v.y*sp+v.z*cp);v.xz=vec2(v.x*cy+v.z*sy,-v.x*sy+v.z*cy);if(i==0)q=v;else m=v;}
+n=m;k=a;w=uAt+q*uSize;gl_Position=uVP*vec4(w,1.);}`;
+const BUG_F=HEAD+`in vec3 w;in vec3 n;in vec3 k;in vec2 uv;out vec4 o;void main(){vec3 N=normalize(n);vec3 V=normalize(uEye-w);if(dot(N,V)<0.)N=-N;vec3 c;if(k.z>1.5)c=vec3(.12,.08,.16);else{float e=k.y;c=mix(vec3(1.,.72,.2),vec3(.93,.33,.12),smoothstep(.05,.7,e));
+float vein=abs(fract(atan(uv.y,abs(uv.x)+.001)*3.4)-.5);c=mix(c,vec3(.13,.07,.15),(1.-smoothstep(.03,.075,vein))*.8);c=mix(c,vec3(.13,.07,.15),smoothstep(.72,.8,e));vec2 s=fract(uv*3.2)-.5;c=mix(c,vec3(1.,.96,.88),smoothstep(.2,.13,length(s))*smoothstep(.82,.86,e));}
+float l=max(dot(N,SUN),0.),back=max(dot(-N,SUN),0.);c*=vec3(.62,.55,.66)+vec3(.8,.68,.5)*l+vec3(.55,.36,.16)*back;o=vec4(c,1.);}`;
+const FOG_V=`#version 300 es
+in vec2 p;uniform mat4 uVP;uniform float uZ;out vec3 w;void main(){w=vec3(p.x*150.,p.y*42.+34.,uZ);gl_Position=uVP*vec4(w,1.);}`;
+const FOG_F=HEAD+`in vec3 w;uniform float uA,uSeed;out vec4 o;void main(){float n=fbm(vec2(w.x*.055+uSeed*3.+uT*.05,w.y*.075-uT*.02+uSeed));float a=smoothstep(.3,.6,n+uSeed*.07)*smoothstep(62.,26.,w.y+n*22.);float s=smoothstep(.3,.72,n);vec3 c=mix(vec3(.80,.60,.63),vec3(1.,.93,.84),s);c=mix(c,vec3(1.,.78,.6),smoothstep(10.,40.,w.y)*.35);o=vec4(c,a*uA);}`;
+/* ---------- start WebGL ---------- */
+const cv=$("#gl"),g=cv.getContext("webgl2",{antialias:true,alpha:false,powerPreference:"high-performance"});
+const prog={},buf={};
+function build(name,vs,fs){const P=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)&&!g.isContextLost())throw Error(name+": "+g.getShaderInfoLog(o));g.attachShader(P,o)}
+ if(name!=="land"&&name!=="bug")g.bindAttribLocation(P,0,"p");g.linkProgram(P);const u={};for(let i=0,n=g.getProgramParameter(P,g.ACTIVE_UNIFORMS)||0;i<n;i++){const q=g.getActiveUniform(P,i).name;u[q]=g.getUniformLocation(P,q)}prog[name]={P,u}}
+function attach(L){L.vao=g.createVertexArray();g.bindVertexArray(L.vao);L.vb=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,L.vb);g.bufferData(g.ARRAY_BUFFER,L.V,g.STATIC_DRAW);[[3,0],[3,12],[2,24]].forEach(([n,o],i)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,g.FLOAT,false,32,o)});L.ib=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,L.ib);g.bufferData(g.ELEMENT_ARRAY_BUFFER,L.I,g.STATIC_DRAW);g.bindVertexArray(null);return L}
+function release(L){if(L&&L.vao){g.deleteVertexArray(L.vao);g.deleteBuffer(L.vb);g.deleteBuffer(L.ib)}}
+const UP=3.2,DZ=.62,WEEK=[];for(let i=0;i<N;i+=5)WEEK.push(i);if(WEEK[WEEK.length-1]!==N-1)WEEK.push(N-1);
+const WORLD=makeLand(WEEK,DZ,v=>v/100*UP);let ROOM=null;
+function setup(){build("sky",SKY_V,SKY_F);build("land",LAND_V,LAND_F);build("sea",SEA_V,SEA_F);build("bug",BUG_V,BUG_F);build("fog",FOG_V,FOG_F);attach(WORLD);if(ROOM)attach(ROOM);
+ buf.quad=g.createVertexArray();g.bindVertexArray(buf.quad);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+ const b=bugMesh();buf.bugN=b.length/6;buf.bug=g.createVertexArray();g.bindVertexArray(buf.bug);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,b,g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,3,g.FLOAT,false,24,0);g.enableVertexAttribArray(1);g.vertexAttribPointer(1,3,g.FLOAT,false,24,12);g.bindVertexArray(null)}
+/* ---------- state ---------- */
+let page="fly",started=false,moving=false,row=0,wantRow=null,lane=0,alt=6,bugX=0,bugY=20,roll=0,swing=0,lift=0,T=0,last=0,cam=null,vp=null,stopAt=0;
+const keys={},rowOf=i=>i>=N-1?WEEK.length-1:i/5,dayOf=r=>Math.min(N-1,r>WEEK.length-2?Math.round(WEEK[WEEK.length-2]+(r-(WEEK.length-2))*(N-1-WEEK[WEEK.length-2])):Math.round(r*5));
+row=rowOf(Math.round(N*.115));
+function draw(L,from,to,C,edge,far,step,rails){const p=prog.land;g.useProgram(p.P);common(p.u,C);g.uniform1f(p.u.uEdge,edge);g.uniform1f(p.u.uFar,far);g.uniform1f(p.u.uStep,step);g.uniform1f(p.u.uRails,rails?1:0);g.uniform3fv(p.u.uRail,rails||[0,0,0]);g.bindVertexArray(L.vao);const w=(COLS-1)*6,a=Math.max(0,Math.floor(from)),b=Math.min(L.R-1,Math.ceil(to));if(b>a)g.drawElements(g.TRIANGLES,(b-a)*w,g.UNSIGNED_INT,a*w*4)}
+function common(u,C){if(u.uVP)g.uniformMatrix4fv(u.uVP,false,C.vp);if(u.uEye)g.uniform3fv(u.uEye,C.eye);if(u.uT)g.uniform1f(u.uT,T)}
+const tags={};function tag(k,text){if(!tags[k]){const e=document.createElement("div");e.className="tag";$("#tags").append(e);tags[k]=e}if(tags[k].textContent!==text)tags[k].textContent=text;return tags[k]}
+function pin(e,p){const m=vp,w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(w<.5){e.hidden=true;return}const x=((m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w*.5+.5)*cv.clientWidth,y=(.5-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w*.5)*cv.clientHeight;if(x<0||x>cv.clientWidth||y<70||y>cv.clientHeight){e.hidden=true;return}e.hidden=false;e.style.transform=`translate(${x-e.offsetWidth/2}px,${y-e.offsetHeight/2}px)`}
+/* ---------- frame ---------- */
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(document.hidden||page==="lab"||page==="maths")return;T+=calm?0:dt;
+ const d=Math.min(devicePixelRatio||1,page==="trade"?1.15:1.5),W=Math.round(cv.clientWidth*d),H=Math.round(cv.clientHeight*d);if(!W||!H)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const as=W/H,tall=as<.9,trade=page==="trade"&&ROOM,L=trade?ROOM:WORLD,ease=k=>calm?1:1-Math.exp(-dt*k);let r,wing;
+ if(trade){r=deal.at+0;deal.at+=(deal.day-deal.at)*ease(6);r=deal.at;lane=laneX(D.flies[deal.t.fly].at[1]);alt=3.4;const z=deal.z[Math.round(Math.min(deal.day,deal.z.length-1))]||0;wing=-Math.max(-1.05,Math.min(1.05,z*.3))}
+ else{if(keys.ArrowLeft)lane-=dt*20;if(keys.ArrowRight)lane+=dt*20;if(keys.ArrowUp)alt+=dt*9;if(keys.ArrowDown)alt-=dt*9;lane=Math.max(laneX(0),Math.min(laneX(TN-1),lane));alt=Math.max(2,Math.min(26,alt));
+  if(wantRow!==null){const q=wantRow-row,v=Math.sign(q)*Math.min(Math.abs(q)*2.2+3,620)*dt;if(calm||Math.abs(q)<=Math.abs(v)){row=wantRow;wantRow=null}else row+=v}else if(moving){row+=dt*9;if(row>=L.R-1){row=L.R-1;moving=false;$("#play").textContent="Fly again"}}
+  r=row;const i=dayOf(row),x=FLY[1],q=(x[Math.min(N-1,i)])/100;wing=-Math.max(-.7,Math.min(.7,q))}
+ const px=bugX;bugX+=(lane-bugX)*ease(4);const under=Math.max(ground(L,bugX,r),ground(L,bugX,r+4),ground(L,bugX,r+9)*.96);bugY+=(under+alt-bugY)*ease(3.2);roll+=((dt?Math.max(-.6,Math.min(.6,(bugX-px)/dt*-.035)):0)-roll)*ease(5);
+ const bz=-r*L.step,back=tall?27:trade?27:17,side=trade&&!tall?7.5:!started&&!tall?-9:0;const a=swing*.9,want={e:[bugX+Math.sin(a)*back,bugY+(trade?12:5.2)+lift*9,bz+Math.cos(a)*back],c:[bugX+side*.9,bugY+(tall?-5:trade?-2.5:.4),bz-12]};
+ want.e[1]=Math.max(want.e[1],ground(L,want.e[0],r-back/L.step)+3.5);if(!cam||calm)cam=want;else{const k=ease(wantRow!==null?14:5);const jump=Math.abs(cam.e[2]-want.e[2])>60;cam=jump&&trade?want:{e:cam.e.map((v,i)=>v+(want.e[i]-v)*(i===2?ease(9):k)),c:cam.c.map((v,i)=>v+(want.c[i]-v)*(i===2?ease(9):k))}}
+ if(!drag){swing*=1-ease(1.2);lift*=1-ease(1.2)}
+ const f=tall?1.05:.86,K=look(cam.e,cam.c);const small=cv.clientWidth<=720,up=!small?0:trade?.5:started?.3:.36,pm=persp(f,as,.4,900);pm[9]=-up;vp=mul(pm,K.m);const C={vp,eye:cam.e};
+ g.viewport(0,0,W,H);g.disable(g.BLEND);g.depthMask(true);g.clear(g.DEPTH_BUFFER_BIT);g.disable(g.DEPTH_TEST);let p=prog.sky;g.useProgram(p.P);common(p.u,C);const tf=Math.tan(f/2);g.uniform3fv(p.u.uX,K.x);g.uniform3fv(p.u.uY,K.y);g.uniform3fv(p.u.uZ,K.z);g.uniform2f(p.u.uF,tf*as,tf);g.uniform1f(p.u.uUp,up);g.bindVertexArray(buf.quad);g.drawArrays(g.TRIANGLE_STRIP,0,4);g.enable(g.DEPTH_TEST);
+ const far=trade?150:190,edge=trade?-deal.day*L.step-3:-1e6;p=prog.sea;g.useProgram(p.P);common(p.u,C);g.uniform1f(p.u.uFar,far);g.drawArrays(g.TRIANGLE_STRIP,0,4);
+ draw(L,r-60/L.step,r+(trade?60:560)/L.step,C,trade?-deal.at*L.step-3:edge,far,trade?0:1,trade?D.flies[deal.t.fly].at.map(laneX):null);
+ const flap=calm?0:Math.sin(T*(trade?5:7))*(trade?.16:.42);p=prog.bug;g.useProgram(p.P);common(p.u,C);g.uniform3f(p.u.uAt,bugX,bugY+(calm?0:Math.sin(T*2)*.18),bz);g.uniform3f(p.u.uTurn,roll,.16,0);g.uniform1f(p.u.uWing,wing+flap+.1);g.uniform1f(p.u.uSize,tall?1.25:1.05);g.bindVertexArray(buf.bug);g.drawArrays(g.TRIANGLES,0,buf.bugN);
+ if(trade&&deal.fog>.01){g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);p=prog.fog;g.useProgram(p.P);common(p.u,C);g.bindVertexArray(buf.quad);for(let i=3;i>=0;i--){g.uniform1f(p.u.uZ,-deal.at*L.step-2.2-i*3);g.uniform1f(p.u.uSeed,i*2);g.uniform1f(p.u.uA,deal.fog*(i>1?1:.4+.35*i));g.drawArrays(g.TRIANGLE_STRIP,0,4)}g.depthMask(true)}
+ words(r,L,trade);if(!trade&&started)readout()}
+function words(r,L,trade){const on=started||trade;D.tenors.forEach((t,i)=>{const e=tag("t"+i,LONG(t)),use=trade?D.flies[deal.t.fly].at.includes(i):on&&(cv.clientWidth>1000||i%3===0);if(!use){e.hidden=true;return}const q=trade?Math.max(0,r-2):r+16;pin(e,[laneX(i),ground(L,laneX(i),q)+(trade?.6:.9),-q*L.step])});
+ for(let k=0;k<4;k++){const e=tag("y"+k,"");if(trade||!on){e.hidden=true;continue}const y=new Date(DAYS[dayOf(r)]).getUTCFullYear()+1+k,i=DAYS.findIndex(d=>d>=Date.UTC(y,0,1));if(i<0){e.hidden=true;continue}tag("y"+k,String(y));const q=rowOf(i);if((q-r)*L.step<24){e.hidden=true;continue}pin(e,[laneX(0)-7,7+ground(L,laneX(0),q)*.5,-q*L.step])}}
+/* ---------- flying page ---------- */
+const el=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;return e};
+let shownDay=-1,readAt=0;function readout(){const i=dayOf(row);if(i===shownDay||performance.now()-readAt<90)return;readAt=performance.now();shownDay=i;$("#scrub").value=row;$("#day").textContent=nice(i);
+ const s=$("#mini"),v=Y.map(c=>c[i]);s.replaceChildren();const X=k=>16+k*22,yy=b=>104-b/100*10.4;for(const q of[0,3,6,9]){s.append(el("line",{x1:16,x2:214,y1:yy(q*100),y2:yy(q*100),stroke:"#e4d5c0"}));s.append(el("text",{x:228,y:yy(q*100)+4,"font-size":10,"text-anchor":"end",fill:"#5f5673"},q+"%"))}
+ let path="";v.forEach((b,k)=>{if(b!==null)path+=(path?"L":"M")+X(k)+" "+yy(b)});s.append(el("path",{d:path,fill:"none",stroke:"#c93f1f","stroke-width":2.5,"stroke-linejoin":"round"}));[0,3,7,9].forEach(k=>s.append(el("text",{x:X(k),y:118,"font-size":10,"text-anchor":"middle",fill:"#5f5673"},D.tenors[k])));
+ const g2=v[7]-v[3];$("#slope").textContent=`2-year ${(v[3]/100).toFixed(2)}%, 10-year ${(v[7]/100).toFixed(2)}%. The 10-year pays ${Math.abs(g2/100).toFixed(2)} points ${g2<0?"less":"more"}.`;
+ let k=0;D.stops.forEach((q,j)=>{if(rowOf(q.i)<=row+2)k=j});if(wantRow===null&&k!==stopAt)story(k)}
+function story(k){stopAt=k;const s=D.stops[k];$("#sName").textContent=s.name;$("#sText").textContent=s.text;[...$("#marks").children].forEach((b,j)=>b.setAttribute("aria-current",j===k));$("#next").textContent=k===D.stops.length-1?"Back to 1990":"Next stop"}
+function visit(k){k=(k+D.stops.length)%D.stops.length;story(k);wantRow=rowOf(D.stops[k].i);moving=false;$("#play").textContent="Fly on"}
+$("#scrub").max=WORLD.R-1;$("#scrub").oninput=e=>{row=+e.target.value;wantRow=null;moving=false;$("#play").textContent="Fly on"};
+$("#play").onclick=()=>{if(row>=WORLD.R-1)row=0;moving=!moving;wantRow=null;$("#play").textContent=moving?"Pause":"Fly on"};$("#next").onclick=()=>visit(stopAt+1);
+D.stops.forEach((s,k)=>{const b=document.createElement("button");b.textContent=k+1;b.setAttribute("aria-label",s.name);b.title=s.name;b.onclick=()=>visit(k);$("#marks").append(b)});
+/* keep the numbered stops from sitting on top of each other */
+function spread(){const w=$("#marks").clientWidth;if(!w)return;const x=D.stops.map(s=>8+(w-16)*rowOf(s.i)/(WORLD.R-1)),m=cv.clientWidth<=720?22:27;for(let i=1;i<x.length;i++)x[i]=Math.max(x[i],x[i-1]+m);x[x.length-1]=Math.min(x[x.length-1],w-8);for(let i=x.length-2;i>=0;i--)x[i]=Math.min(x[i],x[i+1]-m);[...$("#marks").children].forEach((b,i)=>b.style.left=x[i]+"px")}addEventListener("resize",spread);
+{const c=Y[7];let p="M0 36";for(let i=0;i<N;i+=20)p+=`L${i/(N-1)*1000} ${36-c[i]/28}`;$("#spark").append(el("path",{d:p+"L1000 36Z",fill:"#eebf93"}))}
+/* ---------- trading in the fog ---------- */
+const RULE=D.rules,LATE=book(RULE,SPLIT,N).all,BACK=70,AHEAD=RULE.max_days+3;let deal=null,round=0,mine=[],order=[],timer=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function newGame(){round=0;mine=[];order=shuffle(LATE.filter(t=>t.end+2<N&&t.why!=="end").slice()).slice(0,10);newRound()}
+function newRound(){clearInterval(timer);const t=order[round],from=t.signal-BACK,rows=[];for(let i=from;i<=Math.min(N-1,t.signal+AHEAD);i++)rows.push(i);
+ const mean=Y.map((_,k)=>{let s=0;for(const i of rows.slice(0,BACK+1))s+=filled(i).v[k];return s/(BACK+1)}),mid=mean.reduce((a,b)=>a+b)/TN;let big=1;for(const i of rows){const f=filled(i).v;for(let k=0;k<TN;k++)big=Math.max(big,Math.abs(f[k]-mean[k]))}
+ release(ROOM);ROOM=attach(makeLand(rows,2.2,(v,k)=>14+Math.max(-7,Math.min(7,(mean[k]-mid)/100*3))+(v-mean[k])*8/big));
+ const x=FLY[t.fly],z=zscore(x.subarray(0,rows[rows.length-1]+1),RULE.lookback);deal={t,from,day:BACK,at:BACK-16,z:Array.from(z.slice(from)),x:Array.from(x.slice(from,rows[rows.length-1]+1)),fog:1,state:"ask",side:0,closed:null};cam=null;dealCard()}
+function gapChart(){const s=el("svg",{viewBox:"0 0 360 150",role:"img","aria-label":"The gap over the last 60 days"}),n=RULE.lookback,b=BACK,win=deal.x.slice(b-n,b),m=win.reduce((a,c)=>a+c)/n,sd=Math.sqrt(win.reduce((a,c)=>a+(c-m)**2,0)/(n-1)),to=deal.day,seen=deal.x.slice(b-n,to+1);
+ const lo=Math.min(...seen,m-3*sd),hi=Math.max(...seen,m+3*sd),X=i=>8+i/(n+AHEAD)*318,yy=v=>138-(v-lo)/(hi-lo||1)*124;
+ s.append(el("rect",{x:8,width:318,y:yy(m+RULE.entry*sd),height:Math.max(1,yy(m-RULE.entry*sd)-yy(m+RULE.entry*sd)),fill:"#f3e3ca"}),el("line",{x1:8,x2:326,y1:yy(m),y2:yy(m),stroke:"#5f5673","stroke-dasharray":"4 4"}),el("text",{x:330,y:yy(m)+4,"font-size":11,fill:"#5f5673"},"usual"));
+ s.append(el("path",{d:seen.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+yy(v).toFixed(1)).join(""),fill:"none",stroke:"#2a2140","stroke-width":2,"stroke-linejoin":"round"}));if(deal.day>b)s.append(el("line",{x1:X(n+1),x2:X(n+1),y1:8,y2:142,stroke:"#0b6a74"}));
+ s.append(el("circle",{cx:X(seen.length-1),cy:yy(seen[seen.length-1]),r:5,fill:"#c93f1f",stroke:"#fff8ec","stroke-width":2}));return s}
+const P=(t,c)=>{const e=document.createElement("p");e.textContent=t;if(c)e.className=c;return e},H2=t=>{const e=document.createElement("h2");e.textContent=t;return e};
+function btn(t,f,c){const b=document.createElement("button");b.textContent=t;if(c)b.className=c;b.onclick=f;return b}
+const rowEl=(...b)=>{const r=document.createElement("div");r.className="row";r.append(...b);return r};
+const made=(side,to)=>side*(deal.x[to]-deal.x[BACK+1]);
+function pair(a,b){const e=document.createElement("div");e.className="score num";for(const[n,v]of[["You",a],["The rule",b]]){const q=document.createElement("div"),w=document.createElement("div");w.className="big "+(v>0?"up":v<0?"down":"");w.textContent=sign(v)+" bp";q.append(n,w);e.append(q)}return e}
+function dealCard(focus){const c=$("#deal"),t=deal.t,at=D.flies[t.fly].at.map(i=>LONG(D.tenors[i])),v=deal.x[deal.day];c.replaceChildren();
+ c.append(P(`Round ${round+1} of ${order.length}. The date is hidden.`,"soft"));
+ if(deal.state==="ask"){c.append(H2(t.side<0?"The middle looks too high":"The middle looks too low"),P(`Take the ${at[1]} rate minus the average of the ${at[0]} and ${at[2]}. Today that gap is ${sign(v)} bp. It is usually ${sign(deal.x.slice(BACK-RULE.lookback,BACK).reduce((a,b)=>a+b)/RULE.lookback)} bp, so it is ${Math.abs(deal.z[BACK]).toFixed(1)} normal swings away.`),gapChart(),P("What will the line do next?"));
+  const b=btn(t.side<0?"Fall back":"Climb back",()=>open(t.side),"go");c.append(rowEl(b,btn(t.side<0?"Climb further":"Fall further",()=>open(-t.side)),btn("Skip it",()=>open(0))));c.append(P(`1 bp is 0.01%. A trade costs ${RULE.cost} bp and opens at the next day's close.`,"soft"));if(focus)b.focus({preventScroll:true})}
+ else if(deal.state==="run"){const n=deal.day-BACK-1,m=deal.side?made(deal.side,deal.day)-RULE.cost:0;c.append(H2(deal.side?`Day ${n}: ${sign(m)} bp`:`Day ${n}`),gapChart());if(deal.side){const b=btn("Close now",close,"go");c.append(rowEl(b));if(focus)b.focus({preventScroll:true})}else c.append(P("You are watching this one."))}
+ else{const me=mine[mine.length-1],r=t.gross-RULE.cost;c.append(H2(me.net>r?"You beat the rule":me.net===r?"Level with the rule":"The rule did better"),gapChart(),pair(me.net,r),P(`It was ${nice(t.signal)}. The rule bet the line would ${t.side<0?"fall":"climb"} back and closed ${{back:"when the gap was normal again",time:"after "+RULE.max_days+" days",loss:"at its loss limit"}[t.why]}.`));
+  const b=btn(round+1<order.length?"Next round":"See my results",()=>{round++;round<order.length?newRound():finish();},"go");c.append(rowEl(b));if(focus)b.focus({preventScroll:true})}}
+function open(side){deal.side=side;deal.state="run";deal.day=BACK+1;dealCard(true);const stop=deal.t.end-deal.from,lastDay=Math.min(deal.x.length-1,Math.max(stop,BACK+1+RULE.max_days));timer=setInterval(()=>{if(page!=="trade"||document.hidden)return;deal.day++;if(deal.day>=lastDay||(!deal.side&&deal.day>=stop))close();else{const had=$("#deal").contains(document.activeElement);dealCard(had)}},520)}
+function close(){clearInterval(timer);if(deal.state!=="run")return;if(deal.side&&deal.day<=BACK+1)deal.day=BACK+2;deal.state="done";mine.push({net:deal.side?made(deal.side,deal.day)-RULE.cost:0,side:deal.side,rule:deal.t.gross-RULE.cost,when:nice(deal.t.signal),fly:D.flies[deal.t.fly].name});deal.day=Math.min(deal.x.length-1,Math.max(deal.day,deal.t.end-deal.from));dealCard(true)}
+function finish(){const c=$("#deal"),a=mine.reduce((s,m)=>s+m.net,0),b=mine.reduce((s,m)=>s+m.rule,0);c.replaceChildren(H2(a>b?"You beat the rule over 10 trades":a===b?"A draw over 10 trades":"The rule won over 10 trades"),pair(a,b));
+ const w=document.createElement("div");w.className="scroll";const t=document.createElement("table");t.innerHTML="<tr><th>Date</th><th>You</th><th>Rule</th></tr>";for(const m of mine){const r=t.insertRow();[m.when,m.side?sign(m.net):"skipped",sign(m.rule)].forEach(v=>r.insertCell().textContent=v)}w.append(t);c.append(w,P(`Ten trades prove very little. Over ${D.late.trades} trades the rule made ${sign(D.late.net_per_trade,2)} bp each after costs, which could be luck.`));const b2=btn("Play again",newGame,"go");c.append(rowEl(b2,btn("Test the rules",()=>go("lab"))));b2.focus({preventScroll:true})}
+/* ---------- the lab ---------- */
+let tries=0,bestEarly=-9,bestLate=0,labR={...RULE};
+function lab(){const s=$("#lab");s.innerHTML=`<h1>Can you find rules that keep working?</h1><p>The rule bets that a stretched gap will go back to normal. Change it and watch both halves. The left score uses years you could have studied. The right score uses years nobody had seen yet.</p>
+<div class="lab"><div id="dials"></div><div><div class="pair num"><div>1990 to 2012<div class="big" id="sA"></div><div class="soft" id="nA"></div></div><div>2013 to 2026<div class="big" id="sB"></div><div class="soft" id="nB"></div></div></div><div id="plot"></div><p id="lesson"></p></div></div>
+<h2 style="margin-top:26px;font-size:26px">What the study found</h2><p>I tried ${D.tried.length} sets of rules on 1990 to 2012 and kept the best: a ${RULE.lookback}-day average and an entry at ${RULE.entry} times the normal swing. It scored ${D.early.score}. On the later years it scored ${D.late.score}, or ${sign(D.late.per_year_bp)} bp a year. The likely range is ${sign(D.late.per_year_range[0])} to ${sign(D.late.per_year_range[1])} bp, so it may have no edge at all.</p>
+<div class="scroll"><table id="costT"><tr><th>Cost of a trade</th><th>Score, 2013 to 2026</th><th>Total profit</th></tr></table></div>
+<p>At 1 bp a trade it loses money. A real desk would also pay to borrow bonds, and these rates are the Treasury's fitted averages, not prices you could trade at. I would not put money on this rule.</p><p class="soft">Score is yearly return divided by yearly risk, also called the Sharpe ratio. Above 1 is strong. This is a study, not investment advice. Data: US Treasury daily par yield curve.</p>`;
+ for(const c of D.costs){const r=$("#costT").insertRow();[c.cost+" bp",sign(c.score,2),sign(c.total_bp)+" bp"].forEach(v=>r.insertCell().textContent=v)}
+ const dials=[["lookback","Days in the average",10,250,5,v=>v],["entry","Trade when stretched by",1,4,.1,v=>v.toFixed(1)+"\u00d7"],["exit","Close when back to",0,1.5,.1,v=>v.toFixed(1)+"\u00d7"],["max_days","Longest hold",3,60,1,v=>v+" days"],["cost","Cost of a trade",0,2,.05,v=>v.toFixed(2)+" bp"]];
+ const draw=()=>{for(const d of dials){$("#i_"+d[0]).value=labR[d[0]];$("#o_"+d[0]).textContent=d[5](labR[d[0]])}};
+ for(const[k,n,a,b,st]of dials){const l=document.createElement("label");l.className="dial";l.innerHTML=`<span>${n}<b class="num" id="o_${k}"></b></span><input id="i_${k}" type="range" min="${a}" max="${b}" step="${st}">`;$("#dials").append(l);const i=l.querySelector("input");i.oninput=()=>{labR[k]=+i.value;draw();queue()};i.onchange=()=>{tries++;runLab()}}
+ $("#dials").append(btn("Back to the study's rules",()=>{labR={...RULE};draw();runLab()}));draw();runLab()}
+let q=0;const queue=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(runLab)};
+function runLab(){const A=book(labR,0,SPLIT),B=book(labR,SPLIT,N),a=score(A.total),b=score(B.total),put=(id,v)=>{const e=$(id);e.textContent=sign(v,2);e.className="big "+(v>=0?"up":"down")};put("#sA",a);put("#sB",b);$("#nA").textContent=A.all.length+" trades";$("#nB").textContent=B.all.length+" trades";
+ if(tries&&a>bestEarly){bestEarly=a;bestLate=b}$("#lesson").textContent=tries<3?"Move a slider and let go. Each release counts as one try.":`After ${tries} tries, your best score on the early years is ${sign(bestEarly,2)}. The same rules scored ${sign(bestLate,2)} later. ${bestLate<bestEarly?"The more you search, the more the early score flatters you.":"This time the later years were kinder."}`;
+ const all=[];let c=0;for(const v of A.total)all.push(c+=v);for(const v of B.total)all.push(c+=v);line(all)}
+function line(v){const W=760,Ht=290,box=$("#plot"),s=el("svg",{viewBox:`0 0 ${W} ${Ht}`,role:"img","aria-label":"Running profit in basis points from 1990 to 2026"}),lo=Math.min(0,...v),hi=Math.max(10,...v),X=i=>44+i/(N-1)*(W-54),yy=b=>Ht-28-(b-lo)/(hi-lo)*(Ht-48);
+ s.append(el("rect",{x:X(SPLIT),y:12,width:X(N-1)-X(SPLIT),height:Ht-40,fill:"#f7e8d1"}),el("text",{x:X(SPLIT)+8,y:28,"font-size":13,fill:"#5f5673",stroke:"#f7e8d1","stroke-width":5,"paint-order":"stroke"},"unseen years"));const st=[25,50,100,200,500,1000,2000].find(q=>(hi-lo)/q<6)||5000;for(let b=Math.ceil(lo/st)*st;b<=hi;b+=st){s.append(el("line",{x1:44,x2:W-10,y1:yy(b),y2:yy(b),stroke:b?"#eadcc6":"#8a8098"}),el("text",{x:38,y:yy(b)+4,"font-size":12,"text-anchor":"end",fill:"#5f5673"},b))}
+ for(let y=1990;y<=2025;y+=5){const i=DAYS.findIndex(d=>d>=Date.UTC(y,0,1));s.append(el("text",{x:X(i),y:Ht-8,"font-size":12,"text-anchor":y===1990?"start":"middle",fill:"#5f5673"},y))}
+ let p="";for(let i=0;i<N;i+=6)p+=(p?"L":"M")+X(i).toFixed(1)+" "+yy(v[i]).toFixed(1);s.append(el("path",{d:p+`L${X(N-1)} ${yy(v[N-1])}`,fill:"none",stroke:"#0b6a74","stroke-width":2,"stroke-linejoin":"round"}));const h=el("line",{y1:12,y2:Ht-28,stroke:"#2a2140",visibility:"hidden"});s.append(h);
+ const tip=document.createElement("div");tip.id="tip";tip.hidden=true;s.onpointermove=e=>{const r=s.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.round(((e.clientX-r.left)/r.width*W-44)/(W-54)*(N-1))));h.setAttribute("x1",X(i));h.setAttribute("x2",X(i));h.setAttribute("visibility","visible");tip.hidden=false;tip.textContent=`${nice(i)}: ${sign(v[i])} bp`;tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,X(i)/W*r.width-tip.offsetWidth/2))+"px"};s.onpointerleave=()=>{tip.hidden=true;h.setAttribute("visibility","hidden")};
+ const cap=document.createElement("div");cap.className="soft";cap.textContent="Running profit in basis points, all four spreads together";box.replaceChildren(cap,s,tip)}
+/* ---------- speed maths ---------- */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),of=a=>a[rnd(0,a.length-1)],tidy=v=>Math.round(v*1e4)/1e4;
+const KINDS=[()=>{const a=rnd(12,89),b=of([11,15,19,21,25,49,51]);return[`${a} \u00d7 ${b}`,a*b,{11:`${a} \u00d7 10 + ${a}`,15:`${a} \u00d7 10, plus half of that`,19:`${a} \u00d7 20 \u2212 ${a}`,21:`${a} \u00d7 20 + ${a}`,25:`${a} \u00d7 100, then divide by 4`,49:`${a} \u00d7 50 \u2212 ${a}`,51:`${a} \u00d7 50 + ${a}`}[b]]},
+()=>{const p=of([5,10,15,20,25,35,45,75]),a=rnd(4,60)*20;return[`${p}% of ${a}`,tidy(a*p/100),`10% is ${a/10}, so scale from there`]},
+()=>{const a=rnd(110,480)/100,d=rnd(3,60),up=Math.random()<.5;return[`A ${a.toFixed(2)}% rate ${up?"rises":"falls"} ${d} bp. New rate, in %?`,tidy(up?a+d/100:a-d/100),`${d} bp is ${(d/100).toFixed(2)}%`]},
+()=>{const a=rnd(300,480),c=a+rnd(1,30)*2,b=rnd(a-6,c+6),v=b-(a+c)/2;return[`Rates are ${(a/100).toFixed(2)}, ${(b/100).toFixed(2)}, ${(c/100).toFixed(2)}. Middle minus the average of the ends, in bp?`,tidy(v),`The ends average ${((a+c)/200).toFixed(2)}`]},
+()=>{const n=rnd(2,15),m=rnd(2,24),t=of([10,20,25,50]);return[`${n} lots gain ${m} ticks at $${t} a tick. Profit in $?`,n*m*t,`${n} \u00d7 ${m} = ${n*m}, then \u00d7 ${t}`]},
+()=>{const b=rnd(3,16),q=rnd(12,75);return[`${b*q} \u00f7 ${b}`,q,`${b} \u00d7 ${q} = ${b*q}`]},
+()=>{const a=rnd(120,890),b=rnd(120,890);return[`${a} \u2212 ${b}`,a-b,`Go from ${b} to ${a} through the nearest hundred`]},
+()=>{const w=of([2,4,5,8,10]),n=rnd(1,w-1),a=rnd(2,20)*w;return[`A bet wins $${a} with chance ${n}/${w} and loses $${a} otherwise. Average result in $?`,tidy(a*(2*n-w)/w),`${n} wins and ${w-n} losses in ${w}: ${sign(a*(2*n-w),0)} over ${w} bets`]}];
+let quiz=null,tick=0;const TOTAL=30,LIMIT=360;
+function maths(){clearInterval(tick);const s=$("#maths");s.innerHTML=`<div id="quiz"><div><h1>30 questions in 6 minutes</h1><p style="margin:14px auto">Trading firms often start with a speed round like this. No calculator. Type the number and press Enter. You can skip.</p></div></div>`;const b=btn("Start the clock",begin,"go");$("#quiz>div").append(b)}
+function begin(){quiz={n:0,log:[],end:performance.now()+LIMIT*1e3,asked:shuffle([...Array(TOTAL).keys()]).map(i=>KINDS[i%KINDS.length]())};$("#maths").innerHTML=`<div id="quiz"><div><div class="num soft"><span id="clock"></span></div><h1 id="ask" class="num" aria-live="polite"></h1><form><input id="ans" inputmode="text" autocomplete="off" aria-label="Your answer"><div class="row" style="justify-content:center"><button class="go">Enter</button><button type="button" id="skip">Skip</button></div></form></div></div>`;
+ $("#maths form").onsubmit=e=>{e.preventDefault();const t=$("#ans").value.trim().replace(/[\u2212\u2013]/g,"-").replace(/[$,%\s]/g,"");if(t===""||!isFinite(t)){$("#ans").select();return}answer(+t)};$("#skip").onclick=()=>answer(null);tick=setInterval(time,250);time();ask()}
+function time(){const l=Math.max(0,Math.ceil((quiz.end-performance.now())/1e3));$("#clock").textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,"0")} left, question ${Math.min(TOTAL,quiz.n+1)} of ${TOTAL}`;if(!l)marks()}
+function ask(){$("#ask").textContent=quiz.asked[quiz.n][0];$("#ans").value="";$("#ans").focus()}
+function answer(v){const[t,a,h]=quiz.asked[quiz.n];quiz.log.push({t,a,h,v,ok:v!==null&&Math.abs(v-a)<1e-6});quiz.n++;if(quiz.n>=TOTAL)marks();else{time();ask()}}
+function marks(){clearInterval(tick);const ok=quiz.log.filter(q=>q.ok).length,used=Math.min(LIMIT,Math.round(LIMIT-(quiz.end-performance.now())/1e3)),bad=quiz.log.filter(q=>!q.ok),s=$("#maths");s.innerHTML=`<h1>${ok} right out of ${TOTAL}</h1><p>You answered ${quiz.log.length} in ${Math.floor(used/60)} min ${used%60} s.</p>`;
+ if(bad.length){const w=document.createElement("div");w.className="scroll";const t=document.createElement("table");t.innerHTML="<tr><th>Missed</th><th>You</th><th>Answer</th><th style='text-align:left'>Quick way</th></tr>";for(const m of bad){const r=t.insertRow();[m.t,m.v===null?"skipped":m.v,m.a,m.h].forEach((v,i)=>{const c=r.insertCell();c.textContent=v;if(i===3)c.style.textAlign="left"})}w.append(t);s.append(w)}
+ const b=btn("Go again",begin,"go");s.append(b);b.focus()}
+/* ---------- moving between pages ---------- */
+function go(p){page=p;started=true;$("#intro").hidden=true;document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.go===p));for(const i of["story","now","bar"])$("#"+i).hidden=p!=="fly";$("#deal").hidden=p!=="trade";$("#lab").hidden=p!=="lab";$("#maths").hidden=p!=="maths";$("#tags").hidden=p==="lab"||p==="maths";cam=null;clearInterval(tick);
+ if(p==="trade"){if(!deal)newGame()}else if(p==="lab"){if(!$("#lab").firstChild)lab()}else if(p==="maths")maths();else{lane=laneX(4);alt=6;shownDay=-1;spread()}}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.go));$("#start").onclick=()=>{go("fly");row=0;story(0);moving=!calm;$("#play").textContent=moving?"Pause":"Fly on";cv.focus()};$("#startTrade").onclick=()=>go("trade");
+let drag=null;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,lane,alt,swing,lift];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;const x=(e.clientX-drag[0])/cv.clientWidth,y=(e.clientY-drag[1])/cv.clientHeight;if(page==="fly"){lane=drag[2]+x*70;alt=drag[3]-y*34}else{swing=Math.max(-1.1,Math.min(1.1,drag[4]-x*3));lift=Math.max(-.5,Math.min(1.6,drag[5]+y*3))}};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+addEventListener("keydown",e=>{if(e.target!==cv&&e.target!==document.body)return;if(e.key.startsWith("Arrow")){keys[e.key]=1;e.preventDefault()}if(e.key===" "&&page==="fly"&&started){e.preventDefault();$("#play").click()}});addEventListener("keyup",e=>delete keys[e.key]);addEventListener("blur",()=>{for(const k in keys)delete keys[k]});
+if(g){cv.addEventListener("webglcontextlost",e=>{e.preventDefault()});cv.addEventListener("webglcontextrestored",setup);setup();requestAnimationFrame(frame)}else{$("#intro h1").textContent="This browser cannot draw the 3D land";$("#start").hidden=$("#startTrade").hidden=true}
+</script>
+</body>
+</html>
