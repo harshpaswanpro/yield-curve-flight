@@ -1,0 +1,195 @@
+{
+ "data": {
+  "days": 9248,
+  "first": "1990-01-02",
+  "last": "2026-12-21",
+  "split": "2013-01-02"
+ },
+ "rules": {
+  "lookback": 60,
+  "entry": 2.5,
+  "exit": 0.5,
+  "max_days": 20,
+  "loss_limit": 8,
+  "cost": 0.5
+ },
+ "tried": [
+  {
+   "lookback": 20,
+   "entry": 1.5,
+   "score": -0.18,
+   "trades": 1824
+  },
+  {
+   "lookback": 20,
+   "entry": 2.0,
+   "score": 0.17,
+   "trades": 1257
+  },
+  {
+   "lookback": 20,
+   "entry": 2.5,
+   "score": 0.29,
+   "trades": 761
+  },
+  {
+   "lookback": 60,
+   "entry": 1.5,
+   "score": 0.34,
+   "trades": 1091
+  },
+  {
+   "lookback": 60,
+   "entry": 2.0,
+   "score": 0.44,
+   "trades": 667
+  },
+  {
+   "lookback": 60,
+   "entry": 2.5,
+   "score": 0.44,
+   "trades": 360
+  },
+  {
+   "lookback": 120,
+   "entry": 1.5,
+   "score": 0.26,
+   "trades": 828
+  },
+  {
+   "lookback": 120,
+   "entry": 2.0,
+   "score": 0.38,
+   "trades": 474
+  },
+  {
+   "lookback": 120,
+   "entry": 2.5,
+   "score": 0.42,
+   "trades": 265
+  }
+ ],
+ "early": {
+  "trades": 360,
+  "score": 0.44,
+  "total_bp": 253.0,
+  "gross_per_trade": 1.2,
+  "net_per_trade": 0.7,
+  "won": 0.567,
+  "worst_fall_bp": 46.0,
+  "days_held": 12.2
+ },
+ "late": {
+  "trades": 239,
+  "score": 0.18,
+  "total_bp": 48.0,
+  "gross_per_trade": 0.7,
+  "net_per_trade": 0.2,
+  "won": 0.49,
+  "worst_fall_bp": 58.0,
+  "days_held": 11.8,
+  "per_year_bp": 3.5,
+  "per_year_range": [
+   -4.9,
+   11.2
+  ],
+  "coin_flip": 0.0,
+  "by_year": {
+   "2013": -34.5,
+   "2014": 11.5,
+   "2015": 6.0,
+   "2016": -15.5,
+   "2017": 6.0,
+   "2018": -4.0,
+   "2019": 10.0,
+   "2020": 7.0,
+   "2021": -28.5,
+   "2022": 2.5,
+   "2023": 27.0,
+   "2024": 25.5,
+   "2025": 19.5,
+   "2026": 15.5
+  },
+  "by_fly": {
+   "2-3-5": {
+    "trades": 68,
+    "net_bp": 75.5
+   },
+   "2-5-10": {
+    "trades": 57,
+    "net_bp": 3.5
+   },
+   "3-5-7": {
+    "trades": 50,
+    "net_bp": -25.0
+   },
+   "5-7-10": {
+    "trades": 64,
+    "net_bp": -6.0
+   }
+  },
+  "ended": {
+   "back": 176,
+   "time": 56,
+   "loss": 6,
+   "end": 1
+  }
+ },
+ "costs": [
+  {
+   "cost": 0,
+   "score": 0.65,
+   "total_bp": 167.5
+  },
+  {
+   "cost": 0.25,
+   "score": 0.41,
+   "total_bp": 107.8
+  },
+  {
+   "cost": 0.5,
+   "score": 0.18,
+   "total_bp": 48.0
+  },
+  {
+   "cost": 1.0,
+   "score": -0.26,
+   "total_bp": -71.5
+  },
+  {
+   "cost": 1.5,
+   "score": -0.67,
+   "total_bp": -191.0
+  }
+ ],
+ "now": [
+  {
+   "day": "2026-12-21",
+   "butterfly": "2-3-5",
+   "gap_bp": 0.0,
+   "stretch": -0.02,
+   "rule_says": "stay out"
+  },
+  {
+   "day": "2026-12-21",
+   "butterfly": "2-5-10",
+   "gap_bp": -8.0,
+   "stretch": -1.44,
+   "rule_says": "stay out"
+  },
+  {
+   "day": "2026-12-21",
+   "butterfly": "3-5-7",
+   "gap_bp": -3.5,
+   "stretch": -1.7,
+   "rule_says": "stay out"
+  },
+  {
+   "day": "2026-12-21",
+   "butterfly": "5-7-10",
+   "gap_bp": -1.0,
+   "stretch": -0.01,
+   "rule_says": "stay out"
+  }
+ ]
+}
