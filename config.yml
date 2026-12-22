@@ -1,0 +1,17 @@
+# Everything the study assumes. Change a value, run `curveflight run`, and every number is rebuilt.
+flies:                      # short wing, belly, long wing, in years
+  - [2, 3, 5]
+  - [2, 5, 10]
+  - [3, 5, 7]
+  - [5, 7, 10]
+split: 2013-01-01           # rules are chosen before this date and tested after it
+grid:
+  lookback: [20, 60, 120]   # days used for the average and the spread around it
+  entry: [1.5, 2.0, 2.5]    # how many standard deviations away before trading
+exit: 0.5                   # close when this near the average again
+max_days: 20                # close after this many trading days
+loss_limit_bp: 8            # close when a trade has lost this much
+cost_bp: 0.5                # cost of one trade, in and out
+costs_to_try: [0, 0.25, 0.5, 1.0, 1.5]
+shuffles: 2000
+seed: 7
