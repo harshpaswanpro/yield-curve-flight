@@ -1,5 +1,7 @@
 # Butterfly over the yield curve
 
+> **Does a popular bond trade still pay?** Not enough. After costs it could be zero, so I would not trade it.
+
 [![tests](https://github.com/harshpaswanpro/yield-curve-flight/actions/workflows/ci.yml/badge.svg)](https://github.com/harshpaswanpro/yield-curve-flight/actions/workflows/ci.yml)
 
 36 years of US interest rates as a landscape you can fly over, and an honest test of a common trading idea: **butterfly spreads that return to normal**.
@@ -81,3 +83,5 @@ Every assumption is in [`config.yml`](config.yml).
 GitHub runs the code checks and tests on Python 3.11 and 3.13 on each push. The page repeats the strategy in JavaScript. I compared the two on 48 sets of rules and periods, and all 20,091 trades matched.
 
 Data: US Department of the Treasury, daily par yield curve rates, 2 January 1990 to 21 December 2026.
+
+**[See all my projects](https://harshpaswanpro.github.io/)** in one room.
